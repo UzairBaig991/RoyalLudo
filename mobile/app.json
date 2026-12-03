@@ -33,6 +33,17 @@
     "plugins": [
       "expo-router"
     ],
-    "scheme": "royalludo"
+    "scheme": "royalludo",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "999e53cc-2801-4366-b748-868191a8aaa7"
+      }
+    },
+    "owner": "uzairbaig991"
   }
 }
