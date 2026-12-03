@@ -1,3 +1,12 @@
+---
+title: Royal Ludo
+emoji: 👑
+colorFrom: purple
+colorTo: yellow
+sdk: docker
+app_port: 7860
+---
+
 # 👑 ROYAL LUDO - ULTIMATE MULTIPLAYER BOARD GAME
 
 > **Royal Ludo** is an enterprise-grade, commercial-quality multiplayer mobile board game inspired by *Ludo Star*. Built with a royal aesthetic, authoritative real-time gameplay, autonomous AI, rich economy loops, social clubs, and competitive tournaments.
