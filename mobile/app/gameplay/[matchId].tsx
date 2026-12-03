@@ -726,49 +726,7 @@ export default function LiveGameScreen() {
                     }}
                   />
 
-                  {/* FLOATING ROLL NUMBER POP (+1..+5 or ★ 6!) */}
-                  {lastDiceRoll !== null && !isRolling && (
-                    <Animated.View
-                      pointerEvents="none"
-                      style={{
-                        position: 'absolute',
-                        top: -14,
-                        alignSelf: 'center',
-                        zIndex: 55,
-                        opacity: rollPopAnim.interpolate({
-                          inputRange: [0, 0.2, 0.75, 1],
-                          outputRange: [0, 1, 1, 0],
-                        }),
-                        transform: [
-                          {
-                            translateY: rollPopAnim.interpolate({
-                              inputRange: [0, 1],
-                              outputRange: [4, -26],
-                            }),
-                          },
-                          {
-                            scale: rollPopAnim.interpolate({
-                              inputRange: [0, 0.25, 1],
-                              outputRange: [0.6, 1.2, 0.9],
-                            }),
-                          },
-                        ],
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: lastDiceRoll === 6 ? '#FFDF00' : '#FFFFFF',
-                          fontSize: lastDiceRoll === 6 ? 16 : 13,
-                          fontWeight: '900',
-                          textShadowColor: 'rgba(0,0,0,0.9)',
-                          textShadowOffset: { width: 0, height: 1 },
-                          textShadowRadius: 4,
-                        }}
-                      >
-                        {lastDiceRoll === 6 ? '★ 6!' : `+${lastDiceRoll}`}
-                      </Text>
-                    </Animated.View>
-                  )}
+                  {/* Clean gameplay: no floating +1..+5 / 6 roll number notifications */}
 
                   {/* AUTHENTIC LUDO STAR BOUNCING ARROW: Directly on Upper Side of Dice, ONLY on Your Roll Turn */}
                   {isHumanSeat && canRollDice && !isRolling && (

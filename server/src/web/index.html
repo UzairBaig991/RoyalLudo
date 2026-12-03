@@ -3526,14 +3526,6 @@
         <button class="ls-icon-btn" onclick="openDiceSkinModal()" title="Change 3D Dice Skin">🎲</button>
       </div>
 
-      <!-- 1.5. SIGNATURE ROYAL OVERDRIVE ENERGY BAR (Charges on 6s, Stars & Kills!) -->
-      <div class="ls-overdrive-strip" id="overdriveStrip">
-        <span class="ls-overdrive-label" id="overdriveLabel">⚡ OVERDRIVE 0%</span>
-        <div class="ls-overdrive-track">
-          <div class="ls-overdrive-fill" id="overdriveFill"></div>
-        </div>
-      </div>
-
       <!-- 2. TOP CORNER PLAYERS (Aligned directly over Green Home & Yellow Home) -->
       <div class="ls-opponents-hud-row">
         <!-- Player 2 (Green / Top-Left Home) -->
@@ -3668,11 +3660,10 @@
         </div>
       </div>
 
-      <!-- 5. MINIMALIST ROYAL LUDO BOTTOM UTILITY BAR -->
+      <!-- 5. CLEAN MINIMALIST BOTTOM UTILITY BAR -->
       <div class="ls-clean-bottom-bar">
         <button class="ls-clean-util-btn" onclick="toggleEmojiTray()">😊 Emoji</button>
         <button class="ls-clean-util-btn" onclick="toggleChatTray()">💬 Chat</button>
-        <button class="ls-clean-util-btn" id="overdriveActionBtn" onclick="activateRoyalOverdrive()" title="Charge to 100% for a FREE Royal Shield + Precision 6!">⚡ Power</button>
         <button class="ls-clean-util-btn" id="rerollBtn" onclick="luckyReroll(event)" style="border-color: #FFDF00; color: #FFDF00;">🔄 💎3</button>
       </div>
     </section>
@@ -5124,10 +5115,49 @@
 
     function playStepHopSound(hopIdx = 0) {
       if (!soundEnabled) return;
-      // Subtle ascending wooden pawn hop clack (Ludo Star feel)
-      const baseFreq = 420 + Math.min(hopIdx, 6) * 42;
-      playTone(baseFreq, 'sine', 0.055, 0.16);
-      setTimeout(() => playTone(baseFreq * 1.35, 'triangle', 0.03, 0.08), 18);
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        // 1. Crisp wooden/acrylic pawn tap transient (short filtered impact click)
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.024);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1180 + Math.min(hopIdx, 6) * 75, now);
+        bp.Q.setValueAtTime(3.2, now);
+
+        const clickGain = audioCtx.createGain();
+        clickGain.gain.setValueAtTime(0.32, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+
+        src.connect(bp);
+        bp.connect(clickGain);
+        clickGain.connect(audioCtx.destination);
+        src.start(now);
+
+        // 2. Warm hollow wooden board "tock" resonance
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const pitch = 470 + Math.min(hopIdx, 6) * 28;
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(165, now + 0.032);
+        oscGain.gain.setValueAtTime(0.22, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+        osc.connect(oscGain);
+        oscGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      } catch (e) {}
     }
 
     function playCaptureSound() {
@@ -5418,13 +5448,7 @@
         wrapper.appendChild(dot);
         setTimeout(() => dot.remove(), 880);
       }
-      if (label) {
-        const toast = document.createElement('div');
-        toast.className = 'ls-floating-bonus';
-        toast.textContent = label;
-        wrapper.appendChild(toast);
-        setTimeout(() => toast.remove(), 1280);
-      }
+      // Pure visual board shake & confetti celebration (no distracting text popups)
     }
 
     function triggerSixVibrationAndWave(seat) {
@@ -5958,42 +5982,90 @@
             group.appendChild(dangerRing);
           }
 
-          // Shadow
-          const shadow = document.createElementNS(SVG_NS, 'circle');
+          // Realistic 3D Sculpted Ludo Pawn Piece (Teardrop Pin Silhouette + Ground Shadow + Glossy Sheen!)
+          const isUserToken = token.color === 'RED' || (gameState.isTeamMode && token.color === 'YELLOW');
+          const pawnHex = getVisualHexForEngineColor(token.color);
+          const rimHex = isUserToken ? equippedPawnObj.rim : '#F5A623';
+          const scaleRatio = rOuter / 15;
+
+          // 1. Soft elliptical ground contact shadow
+          const shadow = document.createElementNS(SVG_NS, 'ellipse');
           shadow.setAttribute('cx', cx);
-          shadow.setAttribute('cy', cy + 3);
-          shadow.setAttribute('r', rOuter);
-          shadow.setAttribute('fill', 'rgba(0,0,0,0.45)');
+          shadow.setAttribute('cy', cy + 8.5 * scaleRatio);
+          shadow.setAttribute('rx', (12.5 * scaleRatio).toFixed(1));
+          shadow.setAttribute('ry', (5.2 * scaleRatio).toFixed(1));
+          shadow.setAttribute('fill', 'rgba(0,0,0,0.48)');
           group.appendChild(shadow);
 
-          // Rim (Custom Pawn Skin Rim for User, Gold Rim for Opponents)
-          const isUserToken = token.color === 'RED' || (gameState.isTeamMode && token.color === 'YELLOW');
-          const rim = document.createElementNS(SVG_NS, 'circle');
-          rim.setAttribute('cx', cx);
-          rim.setAttribute('cy', cy);
-          rim.setAttribute('r', rOuter);
-          rim.setAttribute('fill', isUserToken ? equippedPawnObj.rim : '#F5A623');
-          rim.setAttribute('stroke', token.isShielded ? '#00E5FF' : '#FFF');
-          rim.setAttribute('stroke-width', '1.5');
-          group.appendChild(rim);
+          // 2. Sculpted 3D Pawn Pedestal Base (Metallic Rim)
+          const baseFoot = document.createElementNS(SVG_NS, 'ellipse');
+          baseFoot.setAttribute('cx', cx);
+          baseFoot.setAttribute('cy', cy + 6.5 * scaleRatio);
+          baseFoot.setAttribute('rx', (11.8 * scaleRatio).toFixed(1));
+          baseFoot.setAttribute('ry', (4.8 * scaleRatio).toFixed(1));
+          baseFoot.setAttribute('fill', rimHex);
+          baseFoot.setAttribute('stroke', token.isShielded ? '#00E5FF' : '#FFFFFF');
+          baseFoot.setAttribute('stroke-width', '1.2');
+          group.appendChild(baseFoot);
 
-          // Color inner (Dynamically rotated board color!)
-          const body = document.createElementNS(SVG_NS, 'circle');
-          body.setAttribute('cx', cx);
-          body.setAttribute('cy', cy);
-          body.setAttribute('r', rInner);
-          body.setAttribute('fill', getVisualHexForEngineColor(token.color));
-          group.appendChild(body);
+          // 3. Sculpted 3D Conical Pawn Body (Curved Teardrop Silhouette)
+          const bodyPath = document.createElementNS(SVG_NS, 'path');
+          const bx = cx;
+          const by = cy;
+          const s = scaleRatio;
+          bodyPath.setAttribute(
+            'd',
+            `M ${(bx - 10.5 * s).toFixed(1)},${(by + 5.5 * s).toFixed(1)} ` +
+            `C ${(bx - 8.5 * s).toFixed(1)},${(by - 1 * s).toFixed(1)} ${(bx - 6.5 * s).toFixed(1)},${(by - 5 * s).toFixed(1)} ${(bx - 4.5 * s).toFixed(1)},${(by - 8 * s).toFixed(1)} ` +
+            `L ${(bx + 4.5 * s).toFixed(1)},${(by - 8 * s).toFixed(1)} ` +
+            `C ${(bx + 6.5 * s).toFixed(1)},${(by - 5 * s).toFixed(1)} ${(bx + 8.5 * s).toFixed(1)},${(by - 1 * s).toFixed(1)} ${(bx + 10.5 * s).toFixed(1)},${(by + 5.5 * s).toFixed(1)} ` +
+            `Q ${bx.toFixed(1)},${(by + 9.5 * s).toFixed(1)} ${(bx - 10.5 * s).toFixed(1)},${(by + 5.5 * s).toFixed(1)} Z`
+          );
+          bodyPath.setAttribute('fill', pawnHex);
+          bodyPath.setAttribute('stroke', '#FFFFFF');
+          bodyPath.setAttribute('stroke-width', '1.3');
+          group.appendChild(bodyPath);
 
-          // Pawn Emblem Icon
-          const crown = document.createElementNS(SVG_NS, 'text');
-          crown.setAttribute('x', cx);
-          crown.setAttribute('y', cy + (count > 1 ? 3 : 5));
-          crown.setAttribute('text-anchor', 'middle');
-          crown.setAttribute('font-size', count > 1 ? '10' : '12');
-          crown.setAttribute('fill', '#FFF');
-          crown.textContent = token.isShielded ? '🛡️' : (isUserToken ? equippedPawnObj.icon : '👑');
-          group.appendChild(crown);
+          // 4. Sculpted Glossy 3D Round Pawn Head
+          const head = document.createElementNS(SVG_NS, 'circle');
+          head.setAttribute('cx', bx);
+          head.setAttribute('cy', (by - 9.5 * s).toFixed(1));
+          head.setAttribute('r', (8.2 * s).toFixed(1));
+          head.setAttribute('fill', pawnHex);
+          head.setAttribute('stroke', '#FFFFFF');
+          head.setAttribute('stroke-width', '1.5');
+          group.appendChild(head);
+
+          // 5. Realistic Specular Gloss Highlight on Head & Body
+          const glossHead = document.createElementNS(SVG_NS, 'ellipse');
+          glossHead.setAttribute('cx', (bx - 2.6 * s).toFixed(1));
+          glossHead.setAttribute('cy', (by - 12.2 * s).toFixed(1));
+          glossHead.setAttribute('rx', (3.1 * s).toFixed(1));
+          glossHead.setAttribute('ry', (1.9 * s).toFixed(1));
+          glossHead.setAttribute('fill', 'rgba(255,255,255,0.62)');
+          group.appendChild(glossHead);
+
+          const glossBody = document.createElementNS(SVG_NS, 'path');
+          glossBody.setAttribute(
+            'd',
+            `M ${(bx - 5.5 * s).toFixed(1)},${(by + 3 * s).toFixed(1)} Q ${(bx - 4.2 * s).toFixed(1)},${(by - 2 * s).toFixed(1)} ${(bx - 2.4 * s).toFixed(1)},${(by - 5 * s).toFixed(1)}`
+          );
+          glossBody.setAttribute('fill', 'none');
+          glossBody.setAttribute('stroke', 'rgba(255,255,255,0.42)');
+          glossBody.setAttribute('stroke-width', (1.8 * s).toFixed(1));
+          glossBody.setAttribute('stroke-linecap', 'round');
+          group.appendChild(glossBody);
+
+          // 6. Subtle Pawn Shield / Crown Emblem on Pawn Head
+          if (token.isShielded) {
+            const crown = document.createElementNS(SVG_NS, 'text');
+            crown.setAttribute('x', bx);
+            crown.setAttribute('y', (by - 6.5 * s).toFixed(1));
+            crown.setAttribute('text-anchor', 'middle');
+            crown.setAttribute('font-size', (9 * s).toFixed(1));
+            crown.textContent = '🛡️';
+            group.appendChild(crown);
+          }
 
           // Multi-Pawn Stack Badge
           if (count > 1 && token.step >= 0 && idx === count - 1) {
@@ -6184,9 +6256,6 @@
 
       setTimeout(() => {
         if (diceBox) diceBox.classList.remove('rolling');
-        if (typeof spawnRollNumberPop === 'function') {
-          spawnRollNumberPop(gameState.currentTurnSeat, roll);
-        }
 
         if (roll === 6) {
           playSixSound();
@@ -6482,13 +6551,22 @@
           const t = Math.min(1, (now - startTime) / hopDuration);
           const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
           const curX = dx * ease;
-          const curY = dy * ease - Math.sin(Math.PI * t) * peakHeight;
-          tokenEl.setAttribute('transform', `translate(${curX.toFixed(2)}, ${curY.toFixed(2)})`);
+          const arcLift = Math.sin(Math.PI * t) * peakHeight;
+          const curY = dy * ease - arcLift;
+          // Realistic squash-and-stretch + subtle tilt in hop direction!
+          const originPxX = fromCoord.col * CELL_SIZE + CELL_SIZE / 2;
+          const originPxY = fromCoord.row * CELL_SIZE + CELL_SIZE / 2;
+          const stretchY = t > 0.85 ? 0.91 : (1 + Math.sin(Math.PI * t) * 0.14);
+          const stretchX = t > 0.85 ? 1.1 : (1 - Math.sin(Math.PI * t) * 0.08);
+          const tiltDeg = Math.sin(Math.PI * t) * (dx >= 0 ? 7 : -7);
 
-          if (t - lastTrailT >= 0.32 && t < 0.92 && typeof spawnHopCometTrail === 'function') {
+          tokenEl.setAttribute(
+            'transform',
+            `translate(${curX.toFixed(2)}, ${curY.toFixed(2)}) translate(${originPxX}, ${originPxY}) rotate(${tiltDeg.toFixed(1)}) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)}) translate(${-originPxX}, ${-originPxY})`
+          );
+
+          if (t - lastTrailT >= 0.34 && t < 0.9 && typeof spawnHopCometTrail === 'function') {
             lastTrailT = t;
-            const originPxX = fromCoord.col * CELL_SIZE + CELL_SIZE / 2;
-            const originPxY = fromCoord.row * CELL_SIZE + CELL_SIZE / 2;
             spawnHopCometTrail(originPxX + curX, originPxY + curY, hopTrailHex);
           }
 
@@ -6497,6 +6575,9 @@
           } else {
             token.step = toStep;
             playStepHopSound(hopIndex);
+            if (typeof spawnTileStepGlow === 'function') {
+              spawnTileStepGlow(toCoord.col, toCoord.row, hopTrailHex);
+            }
             hopIndex++;
             runNextHop();
           }
@@ -7528,14 +7609,32 @@
       }
     }
 
-    function spawnRollNumberPop(seat, roll) {
-      const dock = document.getElementById(`dice-dock-${seat}`);
-      if (!dock) return;
-      const pop = document.createElement('div');
-      pop.className = 'ls-roll-pop-num' + (roll === 6 ? ' is-six' : '');
-      pop.textContent = roll === 6 ? '★ 6!' : `+${roll}`;
-      dock.appendChild(pop);
-      setTimeout(() => pop.remove(), 700);
+    function spawnRollNumberPop() {
+      // Disabled per user request: never show +2/+6 dice number popups
+    }
+
+    function spawnTileStepGlow(col, row, colorHex) {
+      const svg = document.getElementById('ludoSvg');
+      if (!svg) return;
+      const glow = document.createElementNS(SVG_NS, 'rect');
+      glow.setAttribute('x', col * CELL_SIZE + 2);
+      glow.setAttribute('y', row * CELL_SIZE + 2);
+      glow.setAttribute('width', CELL_SIZE - 4);
+      glow.setAttribute('height', CELL_SIZE - 4);
+      glow.setAttribute('rx', '6');
+      glow.setAttribute('fill', colorHex || '#FFDF00');
+      glow.setAttribute('opacity', '0.45');
+      glow.style.pointerEvents = 'none';
+      svg.appendChild(glow);
+
+      const start = performance.now();
+      function fade(now) {
+        const t = Math.min(1, (now - start) / 220);
+        glow.setAttribute('opacity', (0.45 * (1 - t)).toFixed(2));
+        if (t < 1) requestAnimationFrame(fade);
+        else glow.remove();
+      }
+      requestAnimationFrame(fade);
     }
 
     function flyCoinsToWallet(coinCount = 6) {
@@ -8850,6 +8949,12 @@
     // IN-GAME SLEEK NOTIFICATION TOAST
     // ========================================================
     function showNotificationToast(msg) {
+      // Keep active gameplay completely clean and free of distracting notification banners
+      const gameView = document.getElementById('view-game');
+      const hasOpenModal = !!document.querySelector('.modal-overlay.open');
+      if (gameView && gameView.classList.contains('active') && !hasOpenModal) {
+        return;
+      }
       let toast = document.getElementById('appNotificationToast');
       if (!toast) {
         toast = document.createElement('div');
@@ -8959,23 +9064,9 @@
       }, 720);
     }
 
-    // COMBO ANNOUNCER
+    // COMBO ANNOUNCER (disabled during gameplay for clean distraction-free board)
     function showComboAnnouncer(text) {
-      let banner = document.getElementById('gameAnnouncerBanner');
-      if (!banner) {
-        banner = document.createElement('div');
-        banner.id = 'gameAnnouncerBanner';
-        banner.className = 'arcade-announcer-banner';
-        document.body.appendChild(banner);
-      }
-      banner.textContent = text;
-      banner.classList.add('show');
-      playTone(880, 'triangle', 0.15, 0.3);
-      setTimeout(() => playTone(1174.66, 'sine', 0.25, 0.3), 75);
-
-      setTimeout(() => {
-        banner.classList.remove('show');
-      }, 1600);
+      return;
     }
 
     // DOUBLE MATCH BET
