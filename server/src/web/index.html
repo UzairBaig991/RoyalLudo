@@ -1471,11 +1471,29 @@
 
     .token-selectable {
       cursor: pointer;
-      animation: tokenSelectableBob 0.85s infinite alternate ease-in-out;
+      animation: tokenSelectableBob 0.78s infinite alternate ease-in-out;
     }
     @keyframes tokenSelectableBob {
       0%   { transform: translateY(0px); }
-      100% { transform: translateY(-3.5px); }
+      100% { transform: translateY(-4px); }
+    }
+    .ls-select-ring-pulse {
+      animation: lsSelectRingPulse 0.95s infinite ease-in-out;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes lsSelectRingPulse {
+      0%, 100% { opacity: 0.92; transform: scale(0.96); }
+      50%      { opacity: 0.45; transform: scale(1.12); }
+    }
+    .ls-turn-comet {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 950;
+      will-change: transform, opacity;
     }
 
     /* ========================================================
@@ -5499,6 +5517,301 @@
       requestAnimationFrame(step);
     }
 
+    function adjustHexBrightness(hex, factor) {
+      const clean = (hex || '#E74C3C').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const r = Math.min(255, Math.max(0, Math.round(parseInt(full.slice(0, 2), 16) * factor)));
+      const g = Math.min(255, Math.max(0, Math.round(parseInt(full.slice(2, 4), 16) * factor)));
+      const b = Math.min(255, Math.max(0, Math.round(parseInt(full.slice(4, 6), 16) * factor)));
+      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    }
+
+    function ensurePawnSvgDefs(svg) {
+      if (!svg) return;
+      let defs = svg.querySelector('#royalPawnDefs');
+      if (defs) defs.remove();
+      defs = document.createElementNS(SVG_NS, 'defs');
+      defs.setAttribute('id', 'royalPawnDefs');
+
+      // Soft radial ground shadow
+      const shGrad = document.createElementNS(SVG_NS, 'radialGradient');
+      shGrad.setAttribute('id', 'pawnShadowGrad');
+      [
+        ['0%', 'rgba(0,0,0,0.58)'],
+        ['65%', 'rgba(0,0,0,0.28)'],
+        ['100%', 'rgba(0,0,0,0)']
+      ].forEach(([off, col]) => {
+        const st = document.createElementNS(SVG_NS, 'stop');
+        st.setAttribute('offset', off);
+        st.setAttribute('stop-color', col);
+        shGrad.appendChild(st);
+      });
+      defs.appendChild(shGrad);
+
+      // Metallic gold pedestal rim gradient
+      const goldRim = document.createElementNS(SVG_NS, 'linearGradient');
+      goldRim.setAttribute('id', 'pawnGoldRim');
+      goldRim.setAttribute('x1', '0%'); goldRim.setAttribute('y1', '0%');
+      goldRim.setAttribute('x2', '100%'); goldRim.setAttribute('y2', '100%');
+      [
+        ['0%', '#FFF6C8'],
+        ['32%', '#F5C451'],
+        ['72%', '#B87A14'],
+        ['100%', '#FFE38A']
+      ].forEach(([off, col]) => {
+        const st = document.createElementNS(SVG_NS, 'stop');
+        st.setAttribute('offset', off);
+        st.setAttribute('stop-color', col);
+        goldRim.appendChild(st);
+      });
+      defs.appendChild(goldRim);
+
+      // Ivory-gold sculpted neck collar gradient
+      const collar = document.createElementNS(SVG_NS, 'linearGradient');
+      collar.setAttribute('id', 'pawnCollarGrad');
+      collar.setAttribute('x1', '0%'); collar.setAttribute('y1', '0%');
+      collar.setAttribute('x2', '100%'); collar.setAttribute('y2', '0%');
+      [
+        ['0%', '#FFFDF2'],
+        ['35%', '#F7E09E'],
+        ['78%', '#B88728'],
+        ['100%', '#F0D27A']
+      ].forEach(([off, col]) => {
+        const st = document.createElementNS(SVG_NS, 'stop');
+        st.setAttribute('offset', off);
+        st.setAttribute('stop-color', col);
+        collar.appendChild(st);
+      });
+      defs.appendChild(collar);
+
+      // Per-color 3D radial head + cylindrical body lacquer gradients
+      COLORS.forEach(engColor => {
+        const baseHex = getVisualHexForEngineColor(engColor);
+        const hiHex = adjustHexBrightness(baseHex, 1.48);
+        const midHex = baseHex;
+        const deepHex = adjustHexBrightness(baseHex, 0.56);
+        const bounceHex = adjustHexBrightness(baseHex, 0.84);
+
+        const headGrad = document.createElementNS(SVG_NS, 'radialGradient');
+        headGrad.setAttribute('id', `pawnHeadGrad_${engColor}`);
+        headGrad.setAttribute('cx', '34%'); headGrad.setAttribute('cy', '28%'); headGrad.setAttribute('r', '70%');
+        [
+          ['0%', '#FFFFFF'],
+          ['16%', hiHex],
+          ['56%', midHex],
+          ['88%', deepHex],
+          ['100%', bounceHex]
+        ].forEach(([off, col]) => {
+          const st = document.createElementNS(SVG_NS, 'stop');
+          st.setAttribute('offset', off);
+          st.setAttribute('stop-color', col);
+          headGrad.appendChild(st);
+        });
+        defs.appendChild(headGrad);
+
+        const bodyGrad = document.createElementNS(SVG_NS, 'linearGradient');
+        bodyGrad.setAttribute('id', `pawnBodyGrad_${engColor}`);
+        bodyGrad.setAttribute('x1', '8%'); bodyGrad.setAttribute('y1', '12%');
+        bodyGrad.setAttribute('x2', '94%'); bodyGrad.setAttribute('y2', '88%');
+        [
+          ['0%', hiHex],
+          ['32%', midHex],
+          ['76%', deepHex],
+          ['100%', bounceHex]
+        ].forEach(([off, col]) => {
+          const st = document.createElementNS(SVG_NS, 'stop');
+          st.setAttribute('offset', off);
+          st.setAttribute('stop-color', col);
+          bodyGrad.appendChild(st);
+        });
+        defs.appendChild(bodyGrad);
+      });
+
+      svg.insertBefore(defs, svg.firstChild);
+    }
+
+    function spawnStepLandingSparks(col, row, colorHex = '#FFDF00') {
+      const svg = document.getElementById('ludoSvg');
+      if (!svg) return;
+      const cx = col * CELL_SIZE + CELL_SIZE / 2;
+      const cy = row * CELL_SIZE + CELL_SIZE / 2 + 5;
+      const sparkCount = 4;
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() * 0.5);
+        const dist = 10 + Math.random() * 7;
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '2.4');
+        dot.setAttribute('fill', i % 2 === 0 ? '#FFFFFF' : colorHex);
+        dot.style.pointerEvents = 'none';
+        svg.appendChild(dot);
+
+        const start = performance.now();
+        const dur = 240;
+        function anim(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 2);
+          dot.setAttribute('cx', (cx + Math.cos(angle) * dist * ease).toFixed(1));
+          dot.setAttribute('cy', (cy + Math.sin(angle) * dist * ease * 0.65).toFixed(1));
+          dot.setAttribute('r', (2.4 * (1 - t * 0.7)).toFixed(2));
+          dot.setAttribute('opacity', (0.9 * (1 - t)).toFixed(2));
+          if (t < 1) requestAnimationFrame(anim);
+          else dot.remove();
+        }
+        requestAnimationFrame(anim);
+      }
+    }
+
+    function spawnBaseExitBurst(col, row, colorHex = '#FFDF00') {
+      const svg = document.getElementById('ludoSvg');
+      if (!svg) return;
+      spawnTileRipple(col, row, '#FFDF00', 38);
+      setTimeout(() => spawnTileRipple(col, row, colorHex, 30), 85);
+      const cx = col * CELL_SIZE + CELL_SIZE / 2;
+      const cy = row * CELL_SIZE + CELL_SIZE / 2;
+      for (let i = 0; i < 8; i++) {
+        const angle = (Math.PI * 2 * i) / 8;
+        const dist = 18 + Math.random() * 14;
+        const star = document.createElementNS(SVG_NS, 'circle');
+        star.setAttribute('cx', cx);
+        star.setAttribute('cy', cy);
+        star.setAttribute('r', '3');
+        star.setAttribute('fill', i % 2 === 0 ? '#FFDF00' : '#FFFFFF');
+        star.style.pointerEvents = 'none';
+        svg.appendChild(star);
+
+        const start = performance.now();
+        const dur = 440;
+        function anim(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          star.setAttribute('cx', (cx + Math.cos(angle) * dist * ease).toFixed(1));
+          star.setAttribute('cy', (cy + Math.sin(angle) * dist * ease - t * 10).toFixed(1));
+          star.setAttribute('r', (3 * (1 - t * 0.75)).toFixed(2));
+          star.setAttribute('opacity', (1 - t).toFixed(2));
+          if (t < 1) requestAnimationFrame(anim);
+          else star.remove();
+        }
+        requestAnimationFrame(anim);
+      }
+    }
+
+    function spawnSafeStarBloom(col, row) {
+      const svg = document.getElementById('ludoSvg');
+      if (!svg) return;
+      const cx = col * CELL_SIZE + CELL_SIZE / 2;
+      const cy = row * CELL_SIZE + CELL_SIZE / 2;
+      spawnTileRipple(col, row, '#FFDF00', 36);
+      setTimeout(() => spawnTileRipple(col, row, '#FFFFFF', 26), 95);
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI * 2 * i) / 6;
+        const ray = document.createElementNS(SVG_NS, 'line');
+        ray.setAttribute('x1', cx);
+        ray.setAttribute('y1', cy);
+        ray.setAttribute('x2', cx);
+        ray.setAttribute('y2', cy);
+        ray.setAttribute('stroke', i % 2 === 0 ? '#FFDF00' : '#FFF7C2');
+        ray.setAttribute('stroke-width', '2.5');
+        ray.setAttribute('stroke-linecap', 'round');
+        ray.style.pointerEvents = 'none';
+        svg.appendChild(ray);
+
+        const start = performance.now();
+        const dur = 400;
+        function anim(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const inner = 8 * ease;
+          const outer = 24 * ease;
+          ray.setAttribute('x1', (cx + Math.cos(angle) * inner).toFixed(1));
+          ray.setAttribute('y1', (cy + Math.sin(angle) * inner).toFixed(1));
+          ray.setAttribute('x2', (cx + Math.cos(angle) * outer).toFixed(1));
+          ray.setAttribute('y2', (cy + Math.sin(angle) * outer).toFixed(1));
+          ray.setAttribute('opacity', (1 - t).toFixed(2));
+          if (t < 1) requestAnimationFrame(anim);
+          else ray.remove();
+        }
+        requestAnimationFrame(anim);
+      }
+    }
+
+    function spawnHomeFinishFireworks() {
+      const svg = document.getElementById('ludoSvg');
+      if (!svg) return;
+      const cx = 300, cy = 300;
+      const palette = ['#FFDF00', '#2ECC71', '#E74C3C', '#3498DB', '#EA80FC', '#FFFFFF'];
+      [0, 140].forEach((delay, wave) => {
+        setTimeout(() => {
+          spawnTileRipple(7, 7, wave === 0 ? '#FFDF00' : '#FFFFFF', wave === 0 ? 74 : 52);
+          for (let i = 0; i < 14; i++) {
+            const angle = (Math.PI * 2 * i) / 14 + wave * 0.25;
+            const dist = 46 + Math.random() * 44;
+            const p = document.createElementNS(SVG_NS, 'circle');
+            p.setAttribute('cx', cx);
+            p.setAttribute('cy', cy);
+            p.setAttribute('r', '4');
+            p.setAttribute('fill', palette[i % palette.length]);
+            p.style.pointerEvents = 'none';
+            svg.appendChild(p);
+
+            const start = performance.now();
+            const dur = 620;
+            function anim(now) {
+              const t = Math.min(1, (now - start) / dur);
+              const ease = 1 - Math.pow(1 - t, 3);
+              p.setAttribute('cx', (cx + Math.cos(angle) * dist * ease).toFixed(1));
+              p.setAttribute('cy', (cy + Math.sin(angle) * dist * ease + t * t * 14).toFixed(1));
+              p.setAttribute('r', (4 * (1 - t * 0.7)).toFixed(2));
+              p.setAttribute('opacity', (1 - t).toFixed(2));
+              if (t < 1) requestAnimationFrame(anim);
+              else p.remove();
+            }
+            requestAnimationFrame(anim);
+          }
+        }, delay);
+      });
+    }
+
+    function spawnTurnTransitionComet(fromSeat, toSeat) {
+      if (fromSeat === toSeat) return;
+      const fromEl = document.getElementById(`dice-dock-${fromSeat}`);
+      const toEl = document.getElementById(`dice-dock-${toSeat}`);
+      if (!fromEl || !toEl) return;
+      const r1 = fromEl.getBoundingClientRect();
+      const r2 = toEl.getBoundingClientRect();
+      if (!r1.width || !r2.width) return;
+
+      const x0 = r1.left + r1.width / 2;
+      const y0 = r1.top + r1.height / 2;
+      const x1 = r2.left + r2.width / 2;
+      const y1 = r2.top + r2.height / 2;
+      const hex = getVisualHexForSeat(toSeat);
+
+      const orb = document.createElement('div');
+      orb.className = 'ls-turn-comet';
+      orb.style.left = '0px';
+      orb.style.top = '0px';
+      orb.style.background = `radial-gradient(circle, #FFFFFF 0%, ${hex} 65%, transparent 100%)`;
+      orb.style.boxShadow = `0 0 14px ${hex}, 0 0 24px rgba(255,223,0,0.65)`;
+      document.body.appendChild(orb);
+
+      const start = performance.now();
+      const dur = 340;
+      function anim(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const curX = x0 + (x1 - x0) * ease;
+        const curY = y0 + (y1 - y0) * ease - Math.sin(Math.PI * t) * 28;
+        const sc = 0.7 + Math.sin(Math.PI * t) * 0.65;
+        orb.style.transform = `translate3d(${(curX - 7).toFixed(1)}px, ${(curY - 7).toFixed(1)}px, 0) scale(${sc.toFixed(2)})`;
+        orb.style.opacity = (1 - Math.pow(t, 3)).toFixed(2);
+        if (t < 1) requestAnimationFrame(anim);
+        else orb.remove();
+      }
+      requestAnimationFrame(anim);
+    }
+
     function animateCapturedTokenReturn(capturedColor, capturedId, fromCoord) {
       const svg = document.getElementById('ludoSvg');
       if (!svg || !fromCoord) return;
@@ -5509,32 +5822,47 @@
       const y0 = fromCoord.row * CELL_SIZE + CELL_SIZE / 2;
       const x1 = toCoord.col * CELL_SIZE + CELL_SIZE / 2;
       const y1 = toCoord.row * CELL_SIZE + CELL_SIZE / 2;
+      const colHex = getVisualHexForEngineColor(capturedColor);
 
-      const ghost = document.createElementNS(SVG_NS, 'circle');
-      ghost.setAttribute('cx', x0);
-      ghost.setAttribute('cy', y0);
-      ghost.setAttribute('r', '14');
-      ghost.setAttribute('fill', getVisualHexForEngineColor(capturedColor));
-      ghost.setAttribute('stroke', '#FFFFFF');
-      ghost.setAttribute('stroke-width', '2.5');
+      // Impact shockwave burst at collision tile
+      spawnTileRipple(fromCoord.col, fromCoord.row, '#FFDF00', 46);
+      setTimeout(() => spawnTileRipple(fromCoord.col, fromCoord.row, '#FF4757', 34), 70);
+
+      // Spinning miniature 3D pawn silhouette flying back to home yard
+      const ghost = document.createElementNS(SVG_NS, 'g');
       ghost.style.pointerEvents = 'none';
+      const gBody = document.createElementNS(SVG_NS, 'path');
+      gBody.setAttribute('d', 'M -9,5 C -7,-1 -5,-4 -3.5,-7 L 3.5,-7 C 5,-4 7,-1 9,5 Q 0,8.5 -9,5 Z');
+      gBody.setAttribute('fill', colHex);
+      gBody.setAttribute('stroke', '#FFFFFF');
+      gBody.setAttribute('stroke-width', '1.4');
+      ghost.appendChild(gBody);
+      const gHead = document.createElementNS(SVG_NS, 'circle');
+      gHead.setAttribute('cx', '0');
+      gHead.setAttribute('cy', '-9');
+      gHead.setAttribute('r', '7');
+      gHead.setAttribute('fill', colHex);
+      gHead.setAttribute('stroke', '#FFFFFF');
+      gHead.setAttribute('stroke-width', '1.4');
+      ghost.appendChild(gHead);
       svg.appendChild(ghost);
 
       const start = performance.now();
-      const dur = 420;
+      const dur = 500;
       function fly(now) {
         const t = Math.min(1, (now - start) / dur);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         const cx = x0 + (x1 - x0) * ease;
-        const cy = y0 + (y1 - y0) * ease - Math.sin(Math.PI * t) * 44;
-        ghost.setAttribute('cx', cx.toFixed(1));
-        ghost.setAttribute('cy', cy.toFixed(1));
-        ghost.setAttribute('r', (14 * (1 - t * 0.25)).toFixed(1));
-        ghost.setAttribute('opacity', (1 - t * 0.35).toFixed(2));
+        const cy = y0 + (y1 - y0) * ease - Math.sin(Math.PI * t) * 58;
+        const spin = (t * 720).toFixed(1);
+        const sc = (1.12 - t * 0.28).toFixed(2);
+        ghost.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${spin}) scale(${sc})`);
+        ghost.setAttribute('opacity', (1 - t * 0.25).toFixed(2));
         if (t < 1) requestAnimationFrame(fly);
         else {
           ghost.remove();
-          spawnTileRipple(toCoord.col, toCoord.row, getVisualHexForEngineColor(capturedColor), 28);
+          spawnTileRipple(toCoord.col, toCoord.row, colHex, 30);
+          spawnStepLandingSparks(toCoord.col, toCoord.row, colHex);
         }
       }
       requestAnimationFrame(fly);
@@ -5765,6 +6093,7 @@
     function renderTokens() {
       const svg = document.getElementById('ludoSvg');
       if (!svg) return;
+      ensurePawnSvgDefs(svg);
       svg.querySelectorAll('.token-group').forEach(e => e.remove());
       svg.querySelectorAll('.dest-preview').forEach(e => e.remove());
 
@@ -5773,91 +6102,7 @@
       const isHumanTurn = activePlayer && !activePlayer.isBot;
       const movableTokens = getMovableTokens(activeColor, gameState.currentRoll);
 
-      // Compute Best Tactical Move Suggestion automatically on human player's move turn
-      let bestSuggestedTokenId = null;
-      if (isHumanTurn && gameState.phase === 'SELECT_TOKEN' && movableTokens.length > 0) {
-        let topScore = -Infinity;
-        movableTokens.forEach(t => {
-          const nextStep = calculateTargetStep(t, gameState.currentRoll || 0);
-          let score = nextStep * 25;
-          if (nextStep === 56) score += 10000;
-          if (willMoveCaptureOpponent(t.color, nextStep)) score += 6000;
-          if (nextStep >= 0 && nextStep <= 50) {
-            const abs = (COLOR_START_INDEX[t.color] + nextStep) % 52;
-            if (SAFE_INDICES.includes(abs)) score += 2200;
-          }
-          if (t.step < 0 && nextStep === 0) score += 1800;
-          if (score > topScore) {
-            topScore = score;
-            bestSuggestedTokenId = t.id;
-          }
-        });
-      }
-
-      // Draw stationary destination preview highlights for human player's movable tokens
-      if (isHumanTurn && gameState.phase === 'SELECT_TOKEN' && movableTokens.length > 0) {
-        movableTokens.forEach(t => {
-          const nextStep = calculateTargetStep(t, gameState.currentRoll || 0);
-          if (nextStep >= 0 && nextStep <= 56) {
-            const destCoord = getTokenCoord({ color: t.color, id: t.id, step: nextStep });
-            const dcx = destCoord.col * CELL_SIZE + CELL_SIZE / 2;
-            const dcy = destCoord.row * CELL_SIZE + CELL_SIZE / 2;
-
-            const willCapture = willMoveCaptureOpponent(t.color, nextStep);
-            const isFinish = nextStep === 56;
-            const strokeCol = willCapture ? '#FF4757' : isFinish ? '#FFDF00' : '#2ECC71';
-            const fillCol = willCapture ? 'rgba(255, 71, 87, 0.38)' : isFinish ? 'rgba(255, 223, 0, 0.38)' : 'rgba(46, 204, 113, 0.35)';
-
-            // Draw animated marching-dots path preview for the Best Suggested Move!
-            if (t.id === bestSuggestedTokenId && t.step >= 0 && nextStep > t.step) {
-              const pts = [];
-              for (let s = t.step; s <= nextStep; s++) {
-                const c = getTokenCoord({ color: t.color, id: t.id, step: s });
-                pts.push(`${c.col * CELL_SIZE + CELL_SIZE / 2},${c.row * CELL_SIZE + CELL_SIZE / 2}`);
-              }
-              if (pts.length > 1) {
-                const pathLine = document.createElementNS(SVG_NS, 'polyline');
-                pathLine.setAttribute('class', 'dest-preview ls-preview-path-line');
-                pathLine.setAttribute('points', pts.join(' '));
-                pathLine.setAttribute('fill', 'none');
-                pathLine.setAttribute('stroke', strokeCol);
-                pathLine.setAttribute('stroke-width', '4');
-                pathLine.setAttribute('stroke-linecap', 'round');
-                pathLine.setAttribute('stroke-linejoin', 'round');
-                pathLine.setAttribute('opacity', '0.85');
-                svg.appendChild(pathLine);
-              }
-            }
-
-            const destGroup = document.createElementNS(SVG_NS, 'g');
-            destGroup.setAttribute('class', 'dest-preview');
-            destGroup.style.cursor = 'pointer';
-            destGroup.onclick = (e) => {
-              e.stopPropagation();
-              onTokenClick(t.color, t.id);
-            };
-
-            const destPulse = document.createElementNS(SVG_NS, 'circle');
-            destPulse.setAttribute('cx', dcx);
-            destPulse.setAttribute('cy', dcy);
-            destPulse.setAttribute('r', '15');
-            destPulse.setAttribute('fill', fillCol);
-            destPulse.setAttribute('stroke', strokeCol);
-            destPulse.setAttribute('stroke-width', '2.5');
-            destGroup.appendChild(destPulse);
-
-            const destCenter = document.createElementNS(SVG_NS, 'circle');
-            destCenter.setAttribute('cx', dcx);
-            destCenter.setAttribute('cy', dcy);
-            destCenter.setAttribute('r', '5');
-            destCenter.setAttribute('fill', strokeCol);
-            destGroup.appendChild(destCenter);
-
-            svg.appendChild(destGroup);
-          }
-        });
-      }
-
+      // Player chooses freely which token to move — zero AI move suggestions or destination hints!
       const equippedPawnObj = PAWN_CATALOG_8.find(p => p.id === (gameState.equippedPawn || 'crown')) || PAWN_CATALOG_8[0];
 
       // Group active tokens by coordinate for authentic Ludo Star stacking
@@ -5909,12 +6154,11 @@
           const isMovable = gameState.phase === 'SELECT_TOKEN' &&
             token.color === activeColor &&
             movableTokens.some(t => t.id === token.id);
-          const isBestMove = isHumanTurn && isMovable && token.id === bestSuggestedTokenId;
 
-          // Enlarge your movable tokens clearly on your turn so they are unmistakably yours to tap!
+          // Enlarge all movable tokens equally so the player decides freely which one to tap!
           if (isHumanTurn && isMovable) {
-            rOuter = count > 1 && token.step >= 0 ? 15 : 19;
-            rInner = count > 1 && token.step >= 0 ? 12 : 15.5;
+            rOuter = count > 1 && token.step >= 0 ? 15 : 18.5;
+            rInner = count > 1 && token.step >= 0 ? 12 : 15;
           }
 
           if (isMovable) {
@@ -5924,38 +6168,17 @@
               onTokenClick(token.color, token.id);
             };
 
-            // Crisp glowing selection ring (bright emerald-gold for BEST suggested move)
-            const selectRing = document.createElementNS(SVG_NS, 'circle');
+            // Equal pulsing gold selectable ring underneath every legal pawn (no "best" favoritism)
+            const selectRing = document.createElementNS(SVG_NS, 'ellipse');
+            selectRing.setAttribute('class', 'ls-select-ring-pulse');
             selectRing.setAttribute('cx', cx);
-            selectRing.setAttribute('cy', cy);
-            selectRing.setAttribute('r', rOuter + 4.5);
-            selectRing.setAttribute('fill', isBestMove ? 'rgba(46, 204, 113, 0.25)' : 'rgba(255, 223, 0, 0.18)');
-            selectRing.setAttribute('stroke', isBestMove ? '#2ECC71' : '#FFDF00');
-            selectRing.setAttribute('stroke-width', isBestMove ? '3.2' : '2.5');
+            selectRing.setAttribute('cy', cy + 6.5 * (rOuter / 15));
+            selectRing.setAttribute('rx', (15.5 * (rOuter / 15)).toFixed(1));
+            selectRing.setAttribute('ry', (7.5 * (rOuter / 15)).toFixed(1));
+            selectRing.setAttribute('fill', 'rgba(255, 223, 0, 0.22)');
+            selectRing.setAttribute('stroke', '#FFDF00');
+            selectRing.setAttribute('stroke-width', '2.4');
             group.appendChild(selectRing);
-
-            if (isBestMove && movableTokens.length > 1) {
-              const badgeBg = document.createElementNS(SVG_NS, 'rect');
-              badgeBg.setAttribute('x', cx - 22);
-              badgeBg.setAttribute('y', cy - rOuter - 20);
-              badgeBg.setAttribute('width', '44');
-              badgeBg.setAttribute('height', '15');
-              badgeBg.setAttribute('rx', '7.5');
-              badgeBg.setAttribute('fill', '#2ECC71');
-              badgeBg.setAttribute('stroke', '#FFFFFF');
-              badgeBg.setAttribute('stroke-width', '1.4');
-              group.appendChild(badgeBg);
-
-              const badgeTxt = document.createElementNS(SVG_NS, 'text');
-              badgeTxt.setAttribute('x', cx);
-              badgeTxt.setAttribute('y', cy - rOuter - 9.5);
-              badgeTxt.setAttribute('text-anchor', 'middle');
-              badgeTxt.setAttribute('font-size', '9');
-              badgeTxt.setAttribute('font-weight', '900');
-              badgeTxt.setAttribute('fill', '#FFFFFF');
-              badgeTxt.textContent = '★ BEST';
-              group.appendChild(badgeTxt);
-            }
           }
 
           // Shielded Halo Ring
@@ -5982,87 +6205,113 @@
             group.appendChild(dangerRing);
           }
 
-          // Realistic 3D Sculpted Ludo Pawn Piece (Teardrop Pin Silhouette + Ground Shadow + Glossy Sheen!)
-          const isUserToken = token.color === 'RED' || (gameState.isTeamMode && token.color === 'YELLOW');
+          // Ultra-Realistic Handcrafted 3D Lacquered Ludo Pawn Piece
           const pawnHex = getVisualHexForEngineColor(token.color);
-          const rimHex = isUserToken ? equippedPawnObj.rim : '#F5A623';
+          const deepEdgeHex = adjustHexBrightness(pawnHex, 0.45);
           const scaleRatio = rOuter / 15;
-
-          // 1. Soft elliptical ground contact shadow
-          const shadow = document.createElementNS(SVG_NS, 'ellipse');
-          shadow.setAttribute('cx', cx);
-          shadow.setAttribute('cy', cy + 8.5 * scaleRatio);
-          shadow.setAttribute('rx', (12.5 * scaleRatio).toFixed(1));
-          shadow.setAttribute('ry', (5.2 * scaleRatio).toFixed(1));
-          shadow.setAttribute('fill', 'rgba(0,0,0,0.48)');
-          group.appendChild(shadow);
-
-          // 2. Sculpted 3D Pawn Pedestal Base (Metallic Rim)
-          const baseFoot = document.createElementNS(SVG_NS, 'ellipse');
-          baseFoot.setAttribute('cx', cx);
-          baseFoot.setAttribute('cy', cy + 6.5 * scaleRatio);
-          baseFoot.setAttribute('rx', (11.8 * scaleRatio).toFixed(1));
-          baseFoot.setAttribute('ry', (4.8 * scaleRatio).toFixed(1));
-          baseFoot.setAttribute('fill', rimHex);
-          baseFoot.setAttribute('stroke', token.isShielded ? '#00E5FF' : '#FFFFFF');
-          baseFoot.setAttribute('stroke-width', '1.2');
-          group.appendChild(baseFoot);
-
-          // 3. Sculpted 3D Conical Pawn Body (Curved Teardrop Silhouette)
-          const bodyPath = document.createElementNS(SVG_NS, 'path');
           const bx = cx;
           const by = cy;
           const s = scaleRatio;
+
+          // 1. Soft radial ground contact shadow
+          const shadow = document.createElementNS(SVG_NS, 'ellipse');
+          shadow.setAttribute('cx', (bx + 1.4 * s).toFixed(1));
+          shadow.setAttribute('cy', (by + 9.2 * s).toFixed(1));
+          shadow.setAttribute('rx', (13.6 * s).toFixed(1));
+          shadow.setAttribute('ry', (5.8 * s).toFixed(1));
+          shadow.setAttribute('fill', 'url(#pawnShadowGrad)');
+          group.appendChild(shadow);
+
+          // 2. Tiered 3D Metallic Pedestal Foot (Dark Under-Bevel + Gold Rim)
+          const baseUnder = document.createElementNS(SVG_NS, 'ellipse');
+          baseUnder.setAttribute('cx', bx);
+          baseUnder.setAttribute('cy', (by + 7.6 * s).toFixed(1));
+          baseUnder.setAttribute('rx', (12.2 * s).toFixed(1));
+          baseUnder.setAttribute('ry', (5.0 * s).toFixed(1));
+          baseUnder.setAttribute('fill', deepEdgeHex);
+          group.appendChild(baseUnder);
+
+          const baseFoot = document.createElementNS(SVG_NS, 'ellipse');
+          baseFoot.setAttribute('cx', bx);
+          baseFoot.setAttribute('cy', (by + 6.3 * s).toFixed(1));
+          baseFoot.setAttribute('rx', (11.8 * s).toFixed(1));
+          baseFoot.setAttribute('ry', (4.6 * s).toFixed(1));
+          baseFoot.setAttribute('fill', 'url(#pawnGoldRim)');
+          baseFoot.setAttribute('stroke', token.isShielded ? '#00E5FF' : 'rgba(255,255,255,0.85)');
+          baseFoot.setAttribute('stroke-width', '1.1');
+          group.appendChild(baseFoot);
+
+          // 3. Sculpted Tapered 3D Conical Lacquered Body
+          const bodyPath = document.createElementNS(SVG_NS, 'path');
           bodyPath.setAttribute(
             'd',
-            `M ${(bx - 10.5 * s).toFixed(1)},${(by + 5.5 * s).toFixed(1)} ` +
-            `C ${(bx - 8.5 * s).toFixed(1)},${(by - 1 * s).toFixed(1)} ${(bx - 6.5 * s).toFixed(1)},${(by - 5 * s).toFixed(1)} ${(bx - 4.5 * s).toFixed(1)},${(by - 8 * s).toFixed(1)} ` +
-            `L ${(bx + 4.5 * s).toFixed(1)},${(by - 8 * s).toFixed(1)} ` +
-            `C ${(bx + 6.5 * s).toFixed(1)},${(by - 5 * s).toFixed(1)} ${(bx + 8.5 * s).toFixed(1)},${(by - 1 * s).toFixed(1)} ${(bx + 10.5 * s).toFixed(1)},${(by + 5.5 * s).toFixed(1)} ` +
-            `Q ${bx.toFixed(1)},${(by + 9.5 * s).toFixed(1)} ${(bx - 10.5 * s).toFixed(1)},${(by + 5.5 * s).toFixed(1)} Z`
+            `M ${(bx - 10.6 * s).toFixed(1)},${(by + 5.6 * s).toFixed(1)} ` +
+            `C ${(bx - 8.6 * s).toFixed(1)},${(by - 0.6 * s).toFixed(1)} ${(bx - 6.0 * s).toFixed(1)},${(by - 4.4 * s).toFixed(1)} ${(bx - 4.2 * s).toFixed(1)},${(by - 7.8 * s).toFixed(1)} ` +
+            `L ${(bx + 4.2 * s).toFixed(1)},${(by - 7.8 * s).toFixed(1)} ` +
+            `C ${(bx + 6.0 * s).toFixed(1)},${(by - 4.4 * s).toFixed(1)} ${(bx + 8.6 * s).toFixed(1)},${(by - 0.6 * s).toFixed(1)} ${(bx + 10.6 * s).toFixed(1)},${(by + 5.6 * s).toFixed(1)} ` +
+            `Q ${bx.toFixed(1)},${(by + 9.4 * s).toFixed(1)} ${(bx - 10.6 * s).toFixed(1)},${(by + 5.6 * s).toFixed(1)} Z`
           );
-          bodyPath.setAttribute('fill', pawnHex);
-          bodyPath.setAttribute('stroke', '#FFFFFF');
-          bodyPath.setAttribute('stroke-width', '1.3');
+          bodyPath.setAttribute('fill', `url(#pawnBodyGrad_${token.color})`);
+          bodyPath.setAttribute('stroke', deepEdgeHex);
+          bodyPath.setAttribute('stroke-width', '1.15');
           group.appendChild(bodyPath);
 
-          // 4. Sculpted Glossy 3D Round Pawn Head
+          // 4. Sculpted Ivory-Gold Neck Collar Ring (Classic Tournament Pawn Detail)
+          const collarRing = document.createElementNS(SVG_NS, 'ellipse');
+          collarRing.setAttribute('cx', bx);
+          collarRing.setAttribute('cy', (by - 6.8 * s).toFixed(1));
+          collarRing.setAttribute('rx', (5.4 * s).toFixed(1));
+          collarRing.setAttribute('ry', (2.1 * s).toFixed(1));
+          collarRing.setAttribute('fill', 'url(#pawnCollarGrad)');
+          collarRing.setAttribute('stroke', 'rgba(90,55,10,0.55)');
+          collarRing.setAttribute('stroke-width', '0.8');
+          group.appendChild(collarRing);
+
+          // 5. Sculpted Spherical 3D Glossy Pawn Head
           const head = document.createElementNS(SVG_NS, 'circle');
           head.setAttribute('cx', bx);
-          head.setAttribute('cy', (by - 9.5 * s).toFixed(1));
-          head.setAttribute('r', (8.2 * s).toFixed(1));
-          head.setAttribute('fill', pawnHex);
-          head.setAttribute('stroke', '#FFFFFF');
-          head.setAttribute('stroke-width', '1.5');
+          head.setAttribute('cy', (by - 12.2 * s).toFixed(1));
+          head.setAttribute('r', (7.8 * s).toFixed(1));
+          head.setAttribute('fill', `url(#pawnHeadGrad_${token.color})`);
+          head.setAttribute('stroke', deepEdgeHex);
+          head.setAttribute('stroke-width', '1.15');
           group.appendChild(head);
 
-          // 5. Realistic Specular Gloss Highlight on Head & Body
+          // 6. Dual Realistic Lacquer Specular Highlights (Head Gleam + Curved Body Sheen)
           const glossHead = document.createElementNS(SVG_NS, 'ellipse');
           glossHead.setAttribute('cx', (bx - 2.6 * s).toFixed(1));
-          glossHead.setAttribute('cy', (by - 12.2 * s).toFixed(1));
-          glossHead.setAttribute('rx', (3.1 * s).toFixed(1));
-          glossHead.setAttribute('ry', (1.9 * s).toFixed(1));
-          glossHead.setAttribute('fill', 'rgba(255,255,255,0.62)');
+          glossHead.setAttribute('cy', (by - 14.8 * s).toFixed(1));
+          glossHead.setAttribute('rx', (3.0 * s).toFixed(1));
+          glossHead.setAttribute('ry', (1.7 * s).toFixed(1));
+          glossHead.setAttribute('transform', `rotate(-24 ${(bx - 2.6 * s).toFixed(1)} ${(by - 14.8 * s).toFixed(1)})`);
+          glossHead.setAttribute('fill', 'rgba(255,255,255,0.72)');
           group.appendChild(glossHead);
+
+          const glossPin = document.createElementNS(SVG_NS, 'circle');
+          glossPin.setAttribute('cx', (bx - 4.4 * s).toFixed(1));
+          glossPin.setAttribute('cy', (by - 12.4 * s).toFixed(1));
+          glossPin.setAttribute('r', (0.9 * s).toFixed(1));
+          glossPin.setAttribute('fill', 'rgba(255,255,255,0.85)');
+          group.appendChild(glossPin);
 
           const glossBody = document.createElementNS(SVG_NS, 'path');
           glossBody.setAttribute(
             'd',
-            `M ${(bx - 5.5 * s).toFixed(1)},${(by + 3 * s).toFixed(1)} Q ${(bx - 4.2 * s).toFixed(1)},${(by - 2 * s).toFixed(1)} ${(bx - 2.4 * s).toFixed(1)},${(by - 5 * s).toFixed(1)}`
+            `M ${(bx - 6.2 * s).toFixed(1)},${(by + 3.6 * s).toFixed(1)} Q ${(bx - 4.6 * s).toFixed(1)},${(by - 1.2 * s).toFixed(1)} ${(bx - 2.5 * s).toFixed(1)},${(by - 4.8 * s).toFixed(1)}`
           );
           glossBody.setAttribute('fill', 'none');
-          glossBody.setAttribute('stroke', 'rgba(255,255,255,0.42)');
+          glossBody.setAttribute('stroke', 'rgba(255,255,255,0.48)');
           glossBody.setAttribute('stroke-width', (1.8 * s).toFixed(1));
           glossBody.setAttribute('stroke-linecap', 'round');
           group.appendChild(glossBody);
 
-          // 6. Subtle Pawn Shield / Crown Emblem on Pawn Head
+          // 7. Subtle Pawn Shield Emblem if shielded
           if (token.isShielded) {
             const crown = document.createElementNS(SVG_NS, 'text');
             crown.setAttribute('x', bx);
-            crown.setAttribute('y', (by - 6.5 * s).toFixed(1));
+            crown.setAttribute('y', (by - 9.2 * s).toFixed(1));
             crown.setAttribute('text-anchor', 'middle');
-            crown.setAttribute('font-size', (9 * s).toFixed(1));
+            crown.setAttribute('font-size', (8.5 * s).toFixed(1));
             crown.textContent = '🛡️';
             group.appendChild(crown);
           }
@@ -6333,13 +6582,8 @@
       const activePlayer = gameState.players[gameState.currentTurnSeat];
       if (activePlayer.isBot || (gameState.isAutoPlay && gameState.currentTurnSeat === 0)) {
         setTimeout(() => botPickMove(movable, roll), Math.round(280 / speedDiv));
-      } else {
-        // Auto-move if only 1 movable token OR all movable tokens share the exact same step (e.g., all in base at -1)
-        const distinctPositions = new Set(movable.map(t => t.step));
-        if (distinctPositions.size === 1) {
-          setTimeout(() => onTokenClick(activeColor, movable[0].id), Math.round(180 / speedDiv));
-        }
       }
+      // Human turns are 100% player-controlled: wait for the player to tap their chosen pawn!
     }
 
     function onTokenClick(color, tokenId) {
@@ -6401,20 +6645,23 @@
       const finalizeTokenMove = () => {
         token.step = nextStep;
 
-        // Safe star chime, golden starburst & base-exit warp portal ripple
+        // Safe star chime, golden starburst & base-exit grand portal launch
         const landedCoord = getTokenCoord({ color: token.color, id: token.id, step: nextStep });
         if (landedCoord) {
-          spawnTileRipple(landedCoord.col, landedCoord.row, getVisualHexForEngineColor(color), prevStep < 0 ? 34 : 24);
+          if (prevStep < 0) {
+            spawnBaseExitBurst(landedCoord.col, landedCoord.row, getVisualHexForEngineColor(color));
+          } else {
+            spawnTileRipple(landedCoord.col, landedCoord.row, getVisualHexForEngineColor(color), 24);
+          }
         }
         if (nextStep >= 0 && nextStep <= 50) {
           const abs = (COLOR_START_INDEX[color] + nextStep) % 52;
           if (SAFE_INDICES.includes(abs)) {
             playStarSound();
             if (landedCoord) {
-              spawnTileRipple(landedCoord.col, landedCoord.row, '#FFDF00', 36);
+              spawnSafeStarBloom(landedCoord.col, landedCoord.row);
               if (typeof spawnSafeStarSparkles === 'function') spawnSafeStarSparkles(landedCoord.col, landedCoord.row);
             }
-            if (gameState.currentTurnSeat === 0 && typeof addOverdriveCharge === 'function') addOverdriveCharge(30);
           }
         }
 
@@ -6470,6 +6717,7 @@
         if (nextStep === 56) {
           earnedExtra = true;
           playSixSound();
+          spawnHomeFinishFireworks();
           if (typeof spawnHomeFinishBeam === 'function') spawnHomeFinishBeam();
           if (gameState.currentTurnSeat === 0) {
             gameState.gold += 250;
@@ -6578,6 +6826,7 @@
             if (typeof spawnTileStepGlow === 'function') {
               spawnTileStepGlow(toCoord.col, toCoord.row, hopTrailHex);
             }
+            spawnStepLandingSparks(toCoord.col, toCoord.row, hopTrailHex);
             hopIndex++;
             runNextHop();
           }
@@ -6597,10 +6846,12 @@
       } else if (gameState.activePlayerCount === 3) {
         nextSeat = (gameState.currentTurnSeat + 1) % 3;
       }
+      const prevSeat = gameState.currentTurnSeat;
       gameState.currentTurnSeat = nextSeat;
       gameState.phase = 'ROLL_DICE';
       gameState.currentRoll = null;
 
+      spawnTurnTransitionComet(prevSeat, nextSeat);
       startTurnTimer();
       updateTurnHUD();
       renderTokens();
@@ -9326,47 +9577,12 @@
     }
 
     function renderWebQuickMoveBar() {
+      // Disabled so the player chooses freely on the board without device move suggestions
       const bar = document.getElementById('webQuickMoveBar');
-      if (!bar) return;
-      const activeColor = COLORS[gameState.currentTurnSeat];
-      const activePlayer = gameState.players[gameState.currentTurnSeat];
-      const isHumanTurn = activePlayer ? !activePlayer.isBot : gameState.currentTurnSeat === 0;
-      const movable = getMovableTokens(activeColor, gameState.currentRoll);
-
-      if (!isHumanTurn || gameState.phase !== 'SELECT_TOKEN' || movable.length === 0) {
+      if (bar) {
         bar.style.display = 'none';
         bar.innerHTML = '';
-        return;
       }
-
-      bar.style.display = 'flex';
-      bar.innerHTML = '';
-      const seenSteps = new Set();
-      movable.forEach(t => {
-        if (seenSteps.has(t.step)) return;
-        seenSteps.add(t.step);
-        const nextStep = calculateTargetStep(t, gameState.currentRoll || 0);
-        const willCapture = willMoveCaptureOpponent(t.color, nextStep);
-        const isFinish = nextStep === 56;
-        const isDeploy = t.step < 0;
-
-        const btn = document.createElement('button');
-        btn.className = 'ls-mini-action-pill';
-        btn.style.fontSize = '10px';
-        btn.style.padding = '4px 10px';
-        btn.style.borderColor = willCapture ? '#FF4757' : isFinish ? '#FFDF00' : '#2ECC71';
-        btn.style.background = willCapture ? 'rgba(255,71,87,0.28)' : isFinish ? 'rgba(255,223,0,0.25)' : 'rgba(46,204,113,0.24)';
-        btn.style.color = '#FFF';
-        btn.textContent = isFinish
-          ? `👑 Finish #${t.id + 1}`
-          : willCapture
-          ? `⚔️ Capture with #${t.id + 1}`
-          : isDeploy
-          ? `🚀 Deploy from Base`
-          : `♟️ Move Pawn #${t.id + 1} (→${nextStep})`;
-        btn.onclick = () => onTokenClick(t.color, t.id);
-        bar.appendChild(btn);
-      });
     }
 
     function updateTokenCountersHUD() {
