@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: royal-ludo-server
+    runtime: node
+    plan: free
+    buildCommand: npm install --workspace=shared --workspace=server
+    startCommand: npm run start:server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: "*"
