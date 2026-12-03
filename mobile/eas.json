@@ -14,7 +14,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_SOCKET_URL": "https://uzairbaig991-royal-ludo.hf.space"
+        "EXPO_PUBLIC_SOCKET_URL": "https://uzairbaig991-royal-ludo.static.hf.space"
       }
     },
     "production": {
@@ -23,7 +23,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_SOCKET_URL": "https://uzairbaig991-royal-ludo.hf.space"
+        "EXPO_PUBLIC_SOCKET_URL": "https://uzairbaig991-royal-ludo.static.hf.space"
       }
     }
   },
