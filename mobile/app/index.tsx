@@ -11,6 +11,7 @@ function resolveServerGameUrl(): string {
   // 1. Prefer EXPO_PUBLIC_SOCKET_URL injected dynamically by scripts/start-mobile.mjs
   const envUrl = process.env.EXPO_PUBLIC_SOCKET_URL;
   if (envUrl && envUrl.startsWith('http') && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+    if (envUrl.endsWith('.html')) return envUrl;
     return `${envUrl.replace(/\/$/, '')}/play`;
   }
   // 2. Auto-detect PC LAN/Hotspot IP from Expo Metro hostUri (works even without env var!)
