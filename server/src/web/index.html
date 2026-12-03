@@ -3085,16 +3085,50 @@
       z-index: 0;
     }
 
-    /* Royal Command Center Dashboard Hero Banner (GPU-light, zero blur lag!) */
+    /* Royal Command Center Dashboard Hero Banner (Luxury 3D Glass + Metallic Bevel, 60fps!) */
     .royal-dashboard-hero {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, rgba(64, 14, 62, 0.92) 0%, rgba(36, 7, 38, 0.96) 100%);
-      border: 1.5px solid rgba(255, 223, 0, 0.45);
-      border-radius: 20px;
-      padding: 12px 14px;
+      background: linear-gradient(145deg, rgba(72, 16, 70, 0.94) 0%, rgba(30, 5, 34, 0.98) 100%);
+      border: 1.5px solid rgba(255, 223, 0, 0.52);
+      border-radius: 22px;
+      padding: 13px 14px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.42),
+        0 6px 0 rgba(18, 2, 22, 0.78),
+        0 12px 24px rgba(0, 0, 0, 0.48);
+      animation: dashHeroReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .royal-dashboard-hero::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 235, 160, 0.12) 50%, transparent 100%);
+      transform: skewX(-18deg);
+      animation: dashHeroSweep 5.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes dashHeroReveal {
+      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes dashHeroSweep {
+      0%, 62% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+      72%     { opacity: 1; }
+      100%    { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+    }
+    .royal-dash-crown {
+      display: inline-block;
+      animation: crownGentleFloat 2.4s infinite ease-in-out;
+    }
+    @keyframes crownGentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50%      { transform: translateY(-3px) rotate(5deg); }
     }
     .royal-dash-top {
       display: flex;
@@ -3105,11 +3139,11 @@
     }
     .royal-dash-title {
       font-family: 'Fredoka', cursive;
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 900;
       color: #FFDF00;
       letter-spacing: 0.6px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
     }
     .royal-dash-sub {
       font-size: 10px;
@@ -3119,11 +3153,11 @@
     .royal-theme-dots {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .royal-theme-dot {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.45);
       cursor: pointer;
@@ -3131,32 +3165,39 @@
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 3px 6px rgba(0,0,0,0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .royal-theme-dot:hover {
-      transform: scale(1.16);
+      transform: scale(1.18) translateY(-1px);
     }
     .royal-theme-dot.active {
       border-color: #FFDF00;
-      box-shadow: 0 0 12px rgba(255, 223, 0, 0.9);
-      transform: scale(1.14);
+      box-shadow: 0 0 12px rgba(255, 223, 0, 0.9), inset 0 1px 2px rgba(255,255,255,0.45);
+      transform: scale(1.15);
     }
     .royal-dash-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 7px;
       margin-bottom: 10px;
     }
     .royal-stat-chip {
-      background: rgba(15, 2, 18, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 6px 4px;
+      background: linear-gradient(180deg, rgba(24, 4, 28, 0.72) 0%, rgba(12, 2, 16, 0.88) 100%);
+      border: 1px solid rgba(255, 223, 0, 0.22);
+      border-radius: 13px;
+      padding: 7px 4px;
       text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1), border-color 0.2s ease;
+    }
+    .royal-stat-chip:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 223, 0, 0.65);
     }
     .royal-stat-val {
       font-family: 'Fredoka', cursive;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 900;
       color: #FFFFFF;
     }
@@ -3165,7 +3206,7 @@
       font-weight: 800;
       color: var(--ls-text-sub);
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
     }
     .royal-dash-actions {
       display: flex;
@@ -3175,15 +3216,16 @@
       flex: 1;
       border: none;
       border-radius: 13px;
-      padding: 9px 8px;
+      padding: 9px 10px;
       font-family: 'Fredoka', cursive;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 10px rgba(0,0,0,0.35);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
     .royal-quick-cta:hover {
@@ -3191,37 +3233,119 @@
       filter: brightness(1.1);
     }
     .royal-quick-cta:active {
-      transform: scale(0.95);
+      transform: translateY(1px) scale(0.96);
     }
     .royal-quick-cta.primary {
       background: linear-gradient(135deg, #2ECC71 0%, #1E8449 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 0 #145A32, 0 6px 14px rgba(46, 204, 113, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 0 #145A32, 0 6px 14px rgba(46, 204, 113, 0.4);
     }
     .royal-quick-cta.friends {
       background: linear-gradient(135deg, #00B4D8 0%, #5E2BFF 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 0 #32128A, 0 6px 14px rgba(0, 180, 216, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 0 #32128A, 0 6px 14px rgba(0, 180, 216, 0.4);
     }
 
-    /* SMOOTH GPU-ACCELERATED MODE CARDS (60fps hover/press, zero idle lag!) */
+    /* ULTRA-REALISTIC 3D TACTILE MODE CARDS (Metallic Bevel + Glass Sheen + Staggered Reveal, 60fps!) */
     .animated-game-card {
       position: relative;
       overflow: hidden;
       will-change: transform;
-      transition: transform 0.2s cubic-bezier(0.22, 1.2, 0.36, 1), border-color 0.2s ease !important;
+      border-radius: 22px !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.38),
+        0 6px 0 rgba(10, 4, 18, 0.72),
+        0 12px 22px rgba(0, 0, 0, 0.45) !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease !important;
+      animation: dashCardReveal 0.48s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+    }
+    .hero-modes-grid .animated-game-card:nth-child(1) { animation-delay: 0.04s; }
+    .hero-modes-grid .animated-game-card:nth-child(2) { animation-delay: 0.09s; }
+    .hero-modes-grid .animated-game-card:nth-child(3) { animation-delay: 0.14s; }
+    .hero-modes-grid .animated-game-card:nth-child(4) { animation-delay: 0.19s; }
+    .hero-modes-grid .animated-game-card:nth-child(5) { animation-delay: 0.24s; }
+    .hero-modes-grid .animated-game-card:nth-child(6) { animation-delay: 0.29s; }
+
+    @keyframes dashCardReveal {
+      from { opacity: 0; transform: translateY(16px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animated-game-card::after {
+      content: '';
+      position: absolute;
+      top: -10%;
+      left: -80%;
+      width: 50%;
+      height: 120%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      animation: cardGlassSheen 4.8s infinite ease-in-out;
+    }
+    .hero-modes-grid .animated-game-card:nth-child(2)::after { animation-delay: 0.8s; }
+    .hero-modes-grid .animated-game-card:nth-child(3)::after { animation-delay: 1.6s; }
+    .hero-modes-grid .animated-game-card:nth-child(4)::after { animation-delay: 2.4s; }
+    .hero-modes-grid .animated-game-card:nth-child(5)::after { animation-delay: 3.2s; }
+    .hero-modes-grid .animated-game-card:nth-child(6)::after { animation-delay: 4.0s; }
+
+    @keyframes cardGlassSheen {
+      0%, 68% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+      78%     { opacity: 1; }
+      100%    { transform: translateX(460%) skewX(-20deg); opacity: 0; }
     }
     .animated-game-card:hover {
-      transform: translateY(-5px) scale(1.025) !important;
+      transform: translateY(-6px) scale(1.03) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.35),
+        0 9px 0 rgba(10, 4, 18, 0.78),
+        0 18px 30px rgba(0, 0, 0, 0.58),
+        0 0 18px rgba(255, 223, 0, 0.32) !important;
     }
     .animated-game-card:active {
-      transform: translateY(1px) scale(0.97) !important;
+      transform: translateY(3px) scale(0.97) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 2px 0 rgba(10, 4, 18, 0.75),
+        0 5px 12px rgba(0, 0, 0, 0.4) !important;
     }
     .card-center-icon-area svg {
-      transition: transform 0.22s ease;
+      animation: cardArtFloat 3.2s infinite ease-in-out;
+      transition: transform 0.24s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+    .hero-modes-grid .animated-game-card:nth-child(even) .card-center-icon-area svg {
+      animation-delay: 1.4s;
+    }
+    @keyframes cardArtFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
     }
     .animated-game-card:hover .card-center-icon-area svg {
-      transform: translateY(-4px) scale(1.06);
+      animation: none;
+      transform: translateY(-6px) scale(1.09);
+    }
+
+    /* IN-GAME REALISTIC TABLE IMPACT & CAPTURE RIM FLASH */
+    .ls-board-wrapper.capture-rim-flash {
+      animation: boardCaptureRimFlash 0.45s ease-out;
+    }
+    @keyframes boardCaptureRimFlash {
+      0%   { box-shadow: 0 0 0 3px #FFDF00, 0 0 34px rgba(255, 71, 87, 0.95); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .ls-dice-impact-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 16px;
+      border: 2.5px solid #FFDF00;
+      pointer-events: none;
+      z-index: 40;
+      animation: diceImpactRipple 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes diceImpactRipple {
+      0%   { transform: scale(0.88); opacity: 0.95; }
+      100% { transform: scale(1.52); opacity: 0; }
     }
 
     .small-mode-card {
@@ -3339,12 +3463,12 @@
          SCREEN 1: LUDO STAR PREMIER HOME SCREEN WITH ALL MODES
          ======================================================== -->
     <section class="screen-view active" id="view-home">
-      <!-- ROYAL COMMAND CENTER DASHBOARD HERO -->
+      <!-- ROYAL COMMAND CENTER DASHBOARD HERO (Clean, Real Stats, Animated Luxury Bevel) -->
       <div class="royal-dashboard-hero">
         <div class="royal-dash-top">
           <div>
-            <div class="royal-dash-title">👑 ROYAL LUDO ARENA</div>
-            <div class="royal-dash-sub">Live Multiplayer • Overdrive Power • 24 3D Dice</div>
+            <div class="royal-dash-title"><span class="royal-dash-crown">👑</span> ROYAL LUDO ARENA</div>
+            <div class="royal-dash-sub">Live Multiplayer • 3D Lacquered Pawns • Global Themes</div>
           </div>
           <div class="royal-theme-dots" title="Switch App Theme">
             <button class="royal-theme-dot active" id="themeBtn-royal" style="background: #521350;" onclick="setGlobalAppTheme('royal')" title="Royal Velvet Theme">👑</button>
@@ -3363,155 +3487,219 @@
             <div class="royal-stat-val" id="dashMatchesCount" style="color: #FFDF00;">0</div>
             <div class="royal-stat-lbl">📜 Matches</div>
           </div>
-          <div class="royal-stat-chip" onclick="openEditProfileModal()" style="cursor:pointer;" title="Change Your Name">
+          <div class="royal-stat-chip" onclick="openProfileModal()" style="cursor:pointer;" title="Current Win Streak">
             <div class="royal-stat-val" id="dashStreakCount" style="color: #2ECC71;">0</div>
             <div class="royal-stat-lbl">⚡ Streak</div>
           </div>
         </div>
 
         <div class="royal-dash-actions">
-          <button class="royal-quick-cta primary" onclick="openBetModal(2)">⚡ QUICK DUEL</button>
-          <button class="royal-quick-cta friends" onclick="openPrivateTableModal()">🌐 FRIENDS</button>
-          <button class="royal-quick-cta" style="flex:0.75; background:rgba(255,223,0,0.16); border:1.5px solid #FFDF00; color:#FFDF00;" onclick="openProfileModal()">📜 HISTORY</button>
+          <button class="royal-quick-cta" style="background:linear-gradient(135deg, rgba(255,223,0,0.22), rgba(245,166,35,0.14)); border:1.5px solid rgba(255,223,0,0.75); color:#FFDF00;" onclick="openProfileModal()">📜 MATCH HISTORY</button>
+          <button class="royal-quick-cta" style="background:linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06)); border:1.5px solid rgba(255,255,255,0.35); color:#FFFFFF;" onclick="openEditProfileModal()">✏️ CHANGE NAME</button>
         </div>
       </div>
 
-      <!-- 6 PREMIER ANIMATED GAME MODE CARDS -->
+      <!-- 6 ULTRA-REALISTIC 3D ANIMATED GAME MODE CARDS -->
       <div class="hero-modes-grid">
-        <!-- MODE 1: 2 PLAYER (1 ON 1) -->
+        <!-- MODE 1: 2 PLAYER (1 ON 1 DUEL) -->
         <div class="animated-game-card card-style-2p" onclick="openBetModal(2)" title="1 on 1 Match">
           <div class="card-tag-pill">
-            <span>⚡ FAST DUEL</span> • <span>🟢 142K</span>
+            <span>⚡ 1 VS 1 DUEL</span>
           </div>
           <div class="card-center-icon-area">
-            <svg width="110" height="85" viewBox="0 0 120 90">
-              <polygon points="60,10 110,40 60,70 10,40" fill="#2ECC71" stroke="#27AE60" stroke-width="2"/>
-              <polygon points="60,70 110,40 110,50 60,80" fill="#1E8449"/>
-              <polygon points="60,70 10,40 10,50 60,80" fill="#145A32"/>
-              <text x="60" y="58" font-family="'Fredoka', cursive" font-size="52" font-weight="900" fill="#E74C3C" text-anchor="middle" stroke="#FFF" stroke-width="3" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.5))">2</text>
-              <circle cx="85" cy="55" r="14" fill="#FFF" stroke="#F1C40F" stroke-width="2" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.4))"/>
-              <text x="85" y="60" font-size="14" text-anchor="middle">👑</text>
+            <svg width="114" height="88" viewBox="0 0 120 90">
+              <defs>
+                <linearGradient id="c2Board" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+                <radialGradient id="c2Red" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#FFF"/><stop offset="22%" stop-color="#FF7675"/><stop offset="65%" stop-color="#D63031"/><stop offset="100%" stop-color="#7A1111"/>
+                </radialGradient>
+                <radialGradient id="c2Yel" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#FFF"/><stop offset="22%" stop-color="#FFEAA7"/><stop offset="65%" stop-color="#F1C40F"/><stop offset="100%" stop-color="#9A7D0A"/>
+                </radialGradient>
+              </defs>
+              <!-- 3D Isometric Board Pedestal -->
+              <polygon points="60,16 112,44 60,72 8,44" fill="url(#c2Board)" stroke="#A7F3D0" stroke-width="1.8"/>
+              <polygon points="60,72 112,44 112,54 60,82" fill="#047857"/>
+              <polygon points="60,72 8,44 8,54 60,82" fill="#065F46"/>
+              <!-- Left 3D Red Pawn -->
+              <ellipse cx="40" cy="52" rx="11" ry="4.5" fill="rgba(0,0,0,0.4)"/>
+              <path d="M 31,49 C 33,40 35,35 37,31 L 43,31 C 45,35 47,40 49,49 Q 40,53 31,49 Z" fill="url(#c2Red)" stroke="#7A1111" stroke-width="1"/>
+              <circle cx="40" cy="25" r="8.5" fill="url(#c2Red)" stroke="#7A1111" stroke-width="1"/>
+              <!-- Right 3D Yellow Pawn -->
+              <ellipse cx="80" cy="52" rx="11" ry="4.5" fill="rgba(0,0,0,0.4)"/>
+              <path d="M 71,49 C 73,40 75,35 77,31 L 83,31 C 85,35 87,40 89,49 Q 80,53 71,49 Z" fill="url(#c2Yel)" stroke="#7D6608" stroke-width="1"/>
+              <circle cx="80" cy="25" r="8.5" fill="url(#c2Yel)" stroke="#7D6608" stroke-width="1"/>
+              <!-- Center 3D Ivory Die -->
+              <rect x="51" y="34" width="18" height="18" rx="4" fill="#FFFDF5" stroke="#D4AC0D" stroke-width="1.6"/>
+              <circle cx="56" cy="39" r="1.7" fill="#C0392B"/><circle cx="64" cy="47" r="1.7" fill="#C0392B"/>
+              <circle cx="60" cy="43" r="1.7" fill="#C0392B"/>
             </svg>
           </div>
           <div class="card-bottom-pill-btn">
             <div class="card-title-main">2 PLAYER</div>
-            <div class="card-sub-desc">1 on 1 Online Battle</div>
+            <div class="card-sub-desc">1 on 1 Classic Battle</div>
           </div>
         </div>
 
         <!-- MODE 2: 4 PLAYERS (CLASSIC BATTLE) -->
         <div class="animated-game-card card-style-4p" onclick="openBetModal(4)" title="4 Players Rumble">
           <div class="card-tag-pill">
-            <span>👑 4 PLAYERS</span> • <span>🔥 POPULAR</span>
+            <span>👑 4-WAY RUMBLE</span>
           </div>
           <div class="card-center-icon-area">
-            <svg width="110" height="85" viewBox="0 0 120 90">
-              <polygon points="60,10 110,40 60,70 10,40" fill="#F1C40F" stroke="#D4AC0D" stroke-width="2"/>
-              <polygon points="60,70 110,40 110,50 60,80" fill="#B7950B"/>
-              <polygon points="60,70 10,40 10,50 60,80" fill="#7D6608"/>
-              <circle cx="35" cy="40" r="11" fill="#E74C3C" stroke="#FFF" stroke-width="2"/>
-              <circle cx="85" cy="40" r="11" fill="#2ECC71" stroke="#FFF" stroke-width="2"/>
-              <circle cx="60" cy="22" r="11" fill="#F1C40F" stroke="#FFF" stroke-width="2"/>
-              <circle cx="60" cy="58" r="11" fill="#3498DB" stroke="#FFF" stroke-width="2"/>
-              <text x="60" y="44" font-size="16" text-anchor="middle">🎲</text>
+            <svg width="114" height="88" viewBox="0 0 120 90">
+              <defs>
+                <linearGradient id="c4Board" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#CA8A04"/>
+                </linearGradient>
+                <radialGradient id="c4Grn" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#FFF"/><stop offset="25%" stop-color="#55EFC4"/><stop offset="68%" stop-color="#27AE60"/><stop offset="100%" stop-color="#145A32"/>
+                </radialGradient>
+                <radialGradient id="c4Blu" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#FFF"/><stop offset="25%" stop-color="#74B9FF"/><stop offset="68%" stop-color="#2980B9"/><stop offset="100%" stop-color="#1B4F72"/>
+                </radialGradient>
+              </defs>
+              <polygon points="60,14 112,42 60,70 8,42" fill="url(#c4Board)" stroke="#FEF08A" stroke-width="1.8"/>
+              <polygon points="60,70 112,42 112,52 60,80" fill="#A16207"/>
+              <polygon points="60,70 8,42 8,52 60,80" fill="#854D0E"/>
+              <!-- 4 Sculpted 3D Pawns in 4 Corners -->
+              <circle cx="34" cy="40" r="8.5" fill="url(#c2Red)" stroke="#FFF" stroke-width="1.4"/>
+              <circle cx="86" cy="40" r="8.5" fill="url(#c4Grn)" stroke="#FFF" stroke-width="1.4"/>
+              <circle cx="60" cy="24" r="8.5" fill="url(#c2Yel)" stroke="#FFF" stroke-width="1.4"/>
+              <circle cx="60" cy="56" r="8.5" fill="url(#c4Blu)" stroke="#FFF" stroke-width="1.4"/>
+              <!-- Center 3D Crown Die -->
+              <rect x="51" y="32" width="18" height="18" rx="4" fill="#FFFDF5" stroke="#92400E" stroke-width="1.4"/>
+              <circle cx="55.5" cy="36.5" r="1.5" fill="#1E293B"/><circle cx="64.5" cy="36.5" r="1.5" fill="#1E293B"/>
+              <circle cx="55.5" cy="41" r="1.5" fill="#1E293B"/><circle cx="64.5" cy="41" r="1.5" fill="#1E293B"/>
+              <circle cx="55.5" cy="45.5" r="1.5" fill="#1E293B"/><circle cx="64.5" cy="45.5" r="1.5" fill="#1E293B"/>
             </svg>
           </div>
           <div class="card-bottom-pill-btn">
             <div class="card-title-main">4 PLAYER</div>
-            <div class="card-sub-desc">4-Quadrant Rumble</div>
+            <div class="card-sub-desc">4-Quadrant Championship</div>
           </div>
         </div>
 
         <!-- MODE 3: PLAY WITH FRIENDS (PRIVATE ROOM) -->
         <div class="animated-game-card card-style-friends" onclick="openPrivateTableModal()" title="Play With Friends">
           <div class="card-tag-pill">
-            <span>👥 WITH FRIENDS</span> • <span>🔒 CODE</span>
+            <span>🌐 PRIVATE CODE</span>
           </div>
           <div class="card-center-icon-area">
-            <svg width="110" height="85" viewBox="0 0 120 90">
-              <polygon points="60,10 110,40 60,70 10,40" fill="#E74C3C" stroke="#C0392B" stroke-width="2"/>
-              <polygon points="60,70 110,40 110,50 60,80" fill="#922B21"/>
-              <polygon points="60,70 10,40 10,50 60,80" fill="#78281F"/>
-              <text x="60" y="52" font-size="38" text-anchor="middle" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.5))">💖</text>
-              <circle cx="88" cy="24" r="12" fill="#3498DB" stroke="#FFF" stroke-width="1.5"/>
-              <text x="88" y="29" font-size="12" text-anchor="middle">🎙️</text>
+            <svg width="114" height="88" viewBox="0 0 120 90">
+              <defs>
+                <linearGradient id="cFrBoard" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#BE123C"/>
+                </linearGradient>
+              </defs>
+              <polygon points="60,16 112,44 60,72 8,44" fill="url(#cFrBoard)" stroke="#FDA4AF" stroke-width="1.8"/>
+              <polygon points="60,72 112,44 112,54 60,82" fill="#9F1239"/>
+              <polygon points="60,72 8,44 8,54 60,82" fill="#881337"/>
+              <!-- Live Link Signal Arc -->
+              <path d="M 38,32 Q 60,10 82,32" fill="none" stroke="#FFDF00" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+              <!-- Twin Linked 3D Pawns -->
+              <circle cx="38" cy="42" r="10" fill="url(#c4Blu)" stroke="#FFF" stroke-width="1.6"/>
+              <circle cx="82" cy="42" r="10" fill="url(#c4Grn)" stroke="#FFF" stroke-width="1.6"/>
+              <!-- Golden Room Key Pill -->
+              <rect x="44" y="45" width="32" height="16" rx="8" fill="#FFDF00" stroke="#FFF" stroke-width="1.4"/>
+              <text x="60" y="56" font-family="'Fredoka', cursive" font-size="9" font-weight="900" fill="#581C0C" text-anchor="middle">ROOM</text>
             </svg>
           </div>
           <div class="card-bottom-pill-btn">
             <div class="card-title-main">WITH FRIENDS</div>
-            <div class="card-sub-desc">Private Room & Code</div>
+            <div class="card-sub-desc">Create & Join Online</div>
           </div>
         </div>
 
         <!-- MODE 4: TEAM UP (2v2 ALLIED BATTLE) -->
         <div class="animated-game-card card-style-teamup" onclick="openTeamUpScreen()" title="Team Up 2v2">
           <div class="card-tag-pill">
-            <span>🤝 TEAM UP</span> • <span>🎙️ VOICE</span>
+            <span>🤝 2 VS 2 ALLIES</span>
           </div>
           <div class="card-center-icon-area">
-            <div style="font-size: 38px; display: flex; align-items: center; justify-content: center;">
-              ⚡
-              <div style="background: #E74C4C; border: 2px solid #FFF; border-radius: 8px; padding: 2px 6px; font-weight: 900; font-size: 13px; margin-left: -10px; color: #FFF;">VS</div>
-            </div>
+            <svg width="114" height="88" viewBox="0 0 120 90">
+              <defs>
+                <linearGradient id="cTmShield" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#A855F7"/><stop offset="100%" stop-color="#581C87"/>
+                </linearGradient>
+              </defs>
+              <!-- 3D Heraldic Shield -->
+              <path d="M 60,10 L 94,22 L 90,54 Q 60,78 60,78 Q 60,78 30,54 L 26,22 Z" fill="url(#cTmShield)" stroke="#FFDF00" stroke-width="2.2"/>
+              <!-- Allied Pawns -->
+              <circle cx="46" cy="40" r="9.5" fill="url(#c2Red)" stroke="#FFF" stroke-width="1.5"/>
+              <circle cx="74" cy="40" r="9.5" fill="url(#c2Yel)" stroke="#FFF" stroke-width="1.5"/>
+              <rect x="47" y="49" width="26" height="14" rx="7" fill="#FFDF00" stroke="#FFF" stroke-width="1.2"/>
+              <text x="60" y="59" font-family="'Fredoka', cursive" font-size="9" font-weight="900" fill="#3B0764" text-anchor="middle">2v2</text>
+            </svg>
           </div>
           <div class="card-bottom-pill-btn">
             <div class="card-title-main">TEAM UP (2v2)</div>
-            <div class="card-sub-desc">Allied Team Clash</div>
+            <div class="card-sub-desc">Allied Partner Clash</div>
           </div>
         </div>
 
         <!-- MODE 5: PASS 'N PLAY (LOCAL OFFLINE MULTIPLAYER) -->
         <div class="animated-game-card card-style-local" onclick="openPassAndPlayModal()" title="Pass 'n Play Offline">
           <div class="card-tag-pill">
-            <span>📱 LOCAL PLAY</span> • <span>📶 NO WIFI</span>
+            <span>📶 OFFLINE LOCAL</span>
           </div>
           <div class="card-center-icon-area">
-            <div style="font-size: 40px; display: flex; align-items: center; justify-content: center;">
-              📱
-              <span style="font-size: 20px; margin-left: -6px;">👥</span>
-            </div>
+            <svg width="114" height="88" viewBox="0 0 120 90">
+              <defs>
+                <linearGradient id="cLocBoard" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0369A1"/>
+                </linearGradient>
+              </defs>
+              <polygon points="60,16 110,44 60,72 10,44" fill="url(#cLocBoard)" stroke="#BAE6FD" stroke-width="1.8"/>
+              <polygon points="60,72 110,44 110,54 60,82" fill="#075985"/>
+              <polygon points="60,72 10,44 10,54 60,82" fill="#0C4A6E"/>
+              <!-- Twin 3D Ivory Dice -->
+              <g transform="rotate(-10 46 42)">
+                <rect x="35" y="31" width="22" height="22" rx="5" fill="#FFFDF5" stroke="#CBD5E1" stroke-width="1.5"/>
+                <circle cx="41" cy="37" r="2" fill="#0F172A"/><circle cx="51" cy="47" r="2" fill="#0F172A"/>
+              </g>
+              <g transform="rotate(12 74 44)">
+                <rect x="63" y="33" width="22" height="22" rx="5" fill="#FFFDF5" stroke="#F59E0B" stroke-width="1.5"/>
+                <circle cx="69" cy="39" r="2" fill="#DC2626"/><circle cx="79" cy="39" r="2" fill="#DC2626"/>
+                <circle cx="74" cy="44" r="2" fill="#DC2626"/>
+                <circle cx="69" cy="49" r="2" fill="#DC2626"/><circle cx="79" cy="49" r="2" fill="#DC2626"/>
+              </g>
+            </svg>
           </div>
           <div class="card-bottom-pill-btn">
             <div class="card-title-main">PASS 'N PLAY</div>
-            <div class="card-sub-desc">Local 2-4 Players & AI</div>
+            <div class="card-sub-desc">2-4 Players Same Device</div>
           </div>
         </div>
 
         <!-- MODE 6: QUICK & ARROW MODE -->
         <div class="animated-game-card card-style-quick" onclick="openQuickArrowModal()" title="Quick & Arrow Mode">
           <div class="card-tag-pill">
-            <span>🚀 RUSH MODE</span> • <span>🏹 ARROWS</span>
+            <span>🚀 FAST 2-TOKEN</span>
           </div>
           <div class="card-center-icon-area">
-            <div style="font-size: 40px; display: flex; align-items: center; justify-content: center;">
-              🏹
-              <span style="font-size: 22px; margin-left: -8px;">⚡</span>
-            </div>
+            <svg width="114" height="88" viewBox="0 0 120 90">
+              <defs>
+                <linearGradient id="cQkArrow" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#FFDF00"/><stop offset="100%" stop-color="#F97316"/>
+                </linearGradient>
+              </defs>
+              <!-- Speed Track Lines -->
+              <line x1="16" y1="32" x2="44" y2="32" stroke="rgba(255,223,0,0.65)" stroke-width="3" stroke-linecap="round"/>
+              <line x1="10" y1="45" x2="36" y2="45" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="20" y1="58" x2="48" y2="58" stroke="rgba(255,223,0,0.5)" stroke-width="3" stroke-linecap="round"/>
+              <!-- 3D Golden Speed Arrow -->
+              <path d="M 38,38 L 74,38 L 74,24 L 104,45 L 74,66 L 74,52 L 38,52 Z" fill="url(#cQkArrow)" stroke="#FFF" stroke-width="1.8"/>
+              <!-- Racing 3D Pawn -->
+              <circle cx="56" cy="45" r="9.5" fill="url(#c4Grn)" stroke="#FFF" stroke-width="1.6"/>
+            </svg>
           </div>
           <div class="card-bottom-pill-btn">
             <div class="card-title-main">ARROW & QUICK</div>
-            <div class="card-sub-desc">2-Token Fast Win</div>
+            <div class="card-sub-desc">Turbo 2-Pawn Victory</div>
           </div>
-        </div>
-      </div>
-
-      <!-- SECONDARY ACTION BUTTONS -->
-      <div class="secondary-modes-grid" style="margin-top: 4px;">
-        <div class="small-mode-card" onclick="openVipModal()">
-          <div class="small-mode-icon">🏆</div>
-          <div class="small-mode-label">VIP</div>
-        </div>
-        <div class="small-mode-card" onclick="openStreakModal()">
-          <div class="small-mode-icon">⭐</div>
-          <div class="small-mode-label">STREAK STARS</div>
-        </div>
-        <div class="small-mode-card" onclick="openLeagueModal()">
-          <div class="small-mode-icon">🛡️</div>
-          <div class="small-mode-label">LEAGUE</div>
-        </div>
-        <div class="small-mode-card" onclick="switchNavTab('collections')">
-          <div class="small-mode-icon">🎲</div>
-          <div class="small-mode-label">24 DICE</div>
         </div>
       </div>
     </section>
@@ -6505,6 +6693,15 @@
 
       setTimeout(() => {
         if (diceBox) diceBox.classList.remove('rolling');
+        // Tactile radial table-impact wave around the active dice dock on landing!
+        const impactDock = document.getElementById(`dice-dock-${gameState.currentTurnSeat}`);
+        if (impactDock) {
+          const ring = document.createElement('div');
+          ring.className = 'ls-dice-impact-ring';
+          ring.style.borderColor = roll === 6 ? '#FFDF00' : getVisualHexForSeat(gameState.currentTurnSeat);
+          impactDock.appendChild(ring);
+          setTimeout(() => ring.remove(), 440);
+        }
 
         if (roll === 6) {
           playSixSound();
@@ -6685,6 +6882,13 @@
                 playCaptureSound();
                 try { if (navigator.vibrate) navigator.vibrate([50, 30, 80]); } catch (e) {}
                 triggerBoardShake();
+                const bwFlash = document.getElementById('boardWrapper');
+                if (bwFlash) {
+                  bwFlash.classList.remove('capture-rim-flash');
+                  void bwFlash.offsetWidth;
+                  bwFlash.classList.add('capture-rim-flash');
+                  setTimeout(() => bwFlash.classList.remove('capture-rim-flash'), 480);
+                }
                 if (typeof setPlayerStreakFlame === 'function') setPlayerStreakFlame(gameState.currentTurnSeat, true);
                 if (capturedOrigin) {
                   spawnTileRipple(capturedOrigin.col, capturedOrigin.row, '#FF4757', 42);
